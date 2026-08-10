@@ -1,317 +1,768 @@
-const botaoAnalisar = document.getElementById("analisar");
-const campoMensagem = document.getElementById("mensagem");
+// =========================================
+// ELEMENTOS DA INTERFACE
+// =========================================
 
-const resultado = document.getElementById("resultado");
-const nivelRisco = document.getElementById("nivelRisco");
-const listaIndicadores = document.getElementById("indicadores");
+const botaoAnalisar =
+  document.getElementById("analisar");
 
-const pontuacao = document.getElementById("pontuacao");
-const barraRisco = document.getElementById("barraRisco");
-const areaMotivos = document.getElementById("motivos");
+const campoMensagem =
+  document.getElementById("mensagem");
+
+const contadorCaracteres =
+  document.getElementById("contadorCaracteres");
+
+const scannerCard =
+  document.querySelector(".scanner-card");
+
+const scannerStatusTexto =
+  document.getElementById("scannerStatusTexto");
+
+
+const resultado =
+  document.getElementById("resultado");
+
+const nivelRisco =
+  document.getElementById("nivelRisco");
+
+const listaIndicadores =
+  document.getElementById("indicadores");
+
+const pontuacao =
+  document.getElementById("pontuacao");
+
+const barraRisco =
+  document.getElementById("barraRisco");
+
+const recomendacaoRisco =
+  document.getElementById("recomendacaoRisco");
+
+const areaMotivos =
+  document.getElementById("motivos");
+
+
 const secaoLinks =
   document.getElementById("secaoLinks");
 
 const areaLinks =
   document.getElementById("linksAnalisados");
 
-botaoAnalisar.addEventListener("click", async () => {
 
-  const texto = campoMensagem.value.trim();
+const secaoIA =
+  document.getElementById("secaoIA");
 
-  // Impede análise de campo vazio
-  if (!texto) {
-    alert("Digite ou cole uma mensagem para analisar.");
-    return;
+const areaIA =
+  document.getElementById("analiseIA");
+
+
+// Guarda o texto original do botão
+const textoOriginalBotao =
+  botaoAnalisar.textContent;
+
+
+// =========================================
+// CONTADOR DE CARACTERES
+// =========================================
+
+campoMensagem.addEventListener("input", () => {
+
+  const quantidade =
+    campoMensagem.value.length;
+
+  contadorCaracteres.textContent =
+    `${quantidade} / 5000`;
+
+});
+
+
+// =========================================
+// ESCOLHE ÍCONE DO INDICADOR
+// =========================================
+
+function escolherIcone(indicador) {
+
+  const nome =
+    indicador.toLowerCase();
+
+
+  if (
+    nome.includes("urgência") ||
+    nome.includes("urgencia")
+  ) {
+    return "⚡";
   }
 
-  // Muda o botão enquanto o servidor analisa
-  botaoAnalisar.textContent = "Analisando...";
-  botaoAnalisar.disabled = true;
 
-  try {
-
-    // Envia a mensagem para nossa API
-    const resposta = await fetch("/analisar", {
-
-      method: "POST",
-
-      headers: {
-        "Content-Type": "application/json"
-      },
-
-      body: JSON.stringify({
-        texto: texto
-      })
-
-    });
+  if (
+    nome.includes("senha") ||
+    nome.includes("sensível") ||
+    nome.includes("sensivel")
+  ) {
+    return "🔐";
+  }
 
 
-    // Converte a resposta da API para JavaScript
-    const dados = await resposta.json();
+  if (
+    nome.includes("bloqueio")
+  ) {
+    return "🚫";
+  }
 
 
-    // Caso a API retorne algum erro
-    if (!resposta.ok) {
-      throw new Error(dados.erro || "Erro ao analisar a mensagem.");
+  if (
+    nome.includes("características suspeitas") ||
+    nome.includes("caracteristicas suspeitas")
+  ) {
+    return "🌐";
+  }
+
+
+  if (
+    nome.includes("link")
+  ) {
+    return "🔗";
+  }
+
+
+  if (
+    nome.includes("finance") ||
+    nome.includes("pagamento") ||
+    nome.includes("dinheiro")
+  ) {
+    return "💳";
+  }
+
+
+  if (
+    nome.includes("prêmio") ||
+    nome.includes("premio")
+  ) {
+    return "🎁";
+  }
+
+
+  return "⚠️";
+
+}
+
+
+// =========================================
+// BOTÃO ANALISAR
+// =========================================
+
+botaoAnalisar.addEventListener(
+  "click",
+  async () => {
+
+    const texto =
+      campoMensagem.value.trim();
+
+
+    // =====================================
+    // VERIFICA CAMPO VAZIO
+    // =====================================
+
+    if (!texto) {
+
+      alert(
+        "Digite ou cole uma mensagem para analisar."
+      );
+
+      return;
     }
 
 
-    // Mostra a área de resultado
-    resultado.classList.remove("escondido");
+    // =====================================
+    // ATIVA O SCANNER
+    // =====================================
 
+    botaoAnalisar.textContent =
+      "🛡️ Analisando ameaças...";
 
-    // -----------------------------
-    // NÍVEL DE RISCO
-    // -----------------------------
+    botaoAnalisar.disabled = true;
 
-    nivelRisco.textContent =
-      dados.nivelDeRisco.toUpperCase();
 
-    nivelRisco.className = "";
+    scannerCard.classList.add(
+      "analisando"
+    );
 
+    scannerStatusTexto.textContent =
+      "ESCANEANDO...";
 
-    if (dados.nivelDeRisco === "alto") {
 
-      nivelRisco.classList.add("risco-alto");
+    try {
 
-      barraRisco.style.background = "#ff5c5c";
+      // =====================================
+      // ENVIA PARA A API
+      // =====================================
 
-    } else if (dados.nivelDeRisco === "médio") {
+      const resposta =
+        await fetch("/analisar", {
 
-      nivelRisco.classList.add("risco-medio");
+          method: "POST",
 
-      barraRisco.style.background = "#ffd166";
+          headers: {
+            "Content-Type":
+              "application/json"
+          },
 
-    } else {
+          body: JSON.stringify({
+            texto: texto
+          })
 
-      nivelRisco.classList.add("risco-baixo");
+        });
 
-      barraRisco.style.background = "#45df81";
 
-    }
+      const dados =
+        await resposta.json();
 
 
-    // -----------------------------
-    // PONTUAÇÃO
-    // -----------------------------
+      if (!resposta.ok) {
 
-    pontuacao.textContent =
-      `${dados.pontuacao}/100`;
+        throw new Error(
+          dados.erro ||
+          "Erro ao analisar a mensagem."
+        );
 
-    barraRisco.style.width =
-      `${dados.pontuacao}%`;
+      }
 
 
-    // -----------------------------
-    // INDICADORES
-    // -----------------------------
+      // =====================================
+      // MOSTRA RESULTADO
+      // =====================================
 
-    listaIndicadores.innerHTML = "";
+      resultado.classList.remove(
+        "escondido"
+      );
 
 
-    if (dados.indicadoresEncontrados.length === 0) {
+      // =====================================
+      // NÍVEL DE RISCO
+      // =====================================
 
-      const item = document.createElement("li");
+      nivelRisco.textContent =
+        dados.nivelDeRisco.toUpperCase();
 
-      item.textContent =
-        "Nenhum indicador suspeito identificado.";
+      nivelRisco.className = "";
 
-      listaIndicadores.appendChild(item);
 
-    } else {
+      if (
+        dados.nivelDeRisco === "alto"
+      ) {
 
-      dados.indicadoresEncontrados.forEach((indicador) => {
+        nivelRisco.classList.add(
+          "risco-alto"
+        );
 
-        const item = document.createElement("li");
 
-        item.textContent = indicador;
+        barraRisco.style.background =
+          "linear-gradient(90deg, #ff375f, #ff6b6b)";
 
-        listaIndicadores.appendChild(item);
 
-      });
+        recomendacaoRisco.textContent =
+          "Ação recomendada: não interaja com o conteúdo e não acesse os links.";
 
-    }
+      }
 
 
-    // -----------------------------
-    // MOTIVOS
-    // -----------------------------
+      else if (
+        dados.nivelDeRisco === "médio"
+      ) {
 
-    areaMotivos.innerHTML = "";
+        nivelRisco.classList.add(
+          "risco-medio"
+        );
 
 
-    if (dados.motivos.length === 0) {
+        barraRisco.style.background =
+          "linear-gradient(90deg, #ffb703, #ffd166)";
 
-      const mensagemSegura = document.createElement("div");
 
-      mensagemSegura.classList.add("motivo");
+        recomendacaoRisco.textContent =
+          "Ação recomendada: verifique a origem da mensagem antes de prosseguir.";
 
-      const titulo = document.createElement("strong");
+      }
 
-      titulo.textContent =
-        "Nenhum comportamento suspeito relevante";
 
-      const descricao = document.createElement("p");
+      else {
 
-      descricao.textContent =
-        "A análise não encontrou sinais suficientes para considerar esta mensagem suspeita.";
+        nivelRisco.classList.add(
+          "risco-baixo"
+        );
 
-      mensagemSegura.appendChild(titulo);
-      mensagemSegura.appendChild(descricao);
 
-      areaMotivos.appendChild(mensagemSegura);
+        barraRisco.style.background =
+          "linear-gradient(90deg, #20c977, #49e58a)";
 
-    } else {
 
-      dados.motivos.forEach((motivo) => {
+        recomendacaoRisco.textContent =
+          "Poucos sinais suspeitos foram encontrados, mas mantenha atenção.";
 
-        const card = document.createElement("div");
+      }
 
-        card.classList.add("motivo");
 
+      // =====================================
+      // PONTUAÇÃO
+      // =====================================
 
-        const titulo = document.createElement("strong");
+      pontuacao.textContent =
+        dados.pontuacao;
 
-        titulo.textContent =
-          motivo.indicador;
 
+      barraRisco.style.width =
+        `${dados.pontuacao}%`;
 
-        const descricao = document.createElement("p");
 
-        descricao.textContent =
-          motivo.explicacao;
+      // =====================================
+      // INDICADORES
+      // =====================================
 
+      listaIndicadores.innerHTML = "";
 
-        const pontos = document.createElement("span");
 
-        pontos.classList.add("pontos");
-
-        pontos.textContent =
-          `+${motivo.pontos} pontos de risco`;
-
-
-        card.appendChild(titulo);
-
-        card.appendChild(descricao);
-
-        card.appendChild(pontos);
-
-
-        areaMotivos.appendChild(card);
-
-      });
-
-    }
-// -----------------------------
-// LINKS
-// -----------------------------
-
-areaLinks.innerHTML = "";
-
-
-if (
-  dados.linksAnalisados &&
-  dados.linksAnalisados.length > 0
-) {
-
-  secaoLinks.classList.remove("escondido");
-
-
-  dados.linksAnalisados.forEach((link) => {
-
-    const card =
-      document.createElement("div");
-
-    card.classList.add("link-card");
-
-
-    const endereco =
-      document.createElement("div");
-
-    endereco.classList.add("link-url");
-
-    endereco.textContent =
-      link.link;
-
-
-    const dominio =
-      document.createElement("p");
-
-    dominio.textContent =
-      `Domínio: ${link.dominio}`;
-
-
-    const risco =
-      document.createElement("strong");
-
-    risco.textContent =
-      `Risco do link: ${link.pontuacao}/50`;
-
-
-    card.appendChild(endereco);
-    card.appendChild(dominio);
-    card.appendChild(risco);
-
-
-    if (link.alertas.length === 0) {
-
-      const seguro =
-        document.createElement("p");
-
-      seguro.classList.add("link-seguro");
-
-      seguro.textContent =
-        "Nenhuma característica suspeita óbvia encontrada.";
-
-      card.appendChild(seguro);
-
-    } else {
-
-      const lista =
-        document.createElement("ul");
-
-
-      link.alertas.forEach((alerta) => {
+      if (
+        !dados.indicadoresEncontrados ||
+        dados.indicadoresEncontrados.length === 0
+      ) {
 
         const item =
           document.createElement("li");
 
-        item.textContent = alerta;
 
-        lista.appendChild(item);
+        item.textContent =
+          "✅ Nenhum indicador suspeito identificado.";
+
+
+        listaIndicadores.appendChild(
+          item
+        );
+
+      }
+
+
+      else {
+
+        dados.indicadoresEncontrados.forEach(
+          (indicador) => {
+
+            const item =
+              document.createElement("li");
+
+
+            const icone =
+              escolherIcone(indicador);
+
+
+            item.textContent =
+              `${icone} ${indicador}`;
+
+
+            listaIndicadores.appendChild(
+              item
+            );
+
+          }
+        );
+
+      }
+
+
+      // =====================================
+      // MOTIVOS
+      // =====================================
+
+      areaMotivos.innerHTML = "";
+
+
+      if (
+        !dados.motivos ||
+        dados.motivos.length === 0
+      ) {
+
+        const mensagemSegura =
+          document.createElement("div");
+
+
+        mensagemSegura.classList.add(
+          "motivo"
+        );
+
+
+        const titulo =
+          document.createElement("strong");
+
+
+        titulo.textContent =
+          "✅ Nenhum comportamento suspeito relevante";
+
+
+        const descricao =
+          document.createElement("p");
+
+
+        descricao.textContent =
+          "A análise não encontrou sinais suficientes para considerar esta mensagem suspeita.";
+
+
+        mensagemSegura.appendChild(
+          titulo
+        );
+
+
+        mensagemSegura.appendChild(
+          descricao
+        );
+
+
+        areaMotivos.appendChild(
+          mensagemSegura
+        );
+
+      }
+
+
+      else {
+
+        dados.motivos.forEach(
+          (motivo) => {
+
+            const card =
+              document.createElement("div");
+
+
+            card.classList.add(
+              "motivo"
+            );
+
+
+            // Ícone
+
+            const icone =
+              escolherIcone(
+                motivo.indicador
+              );
+
+
+            // Título
+
+            const titulo =
+              document.createElement(
+                "strong"
+              );
+
+
+            titulo.textContent =
+              `${icone} ${motivo.indicador}`;
+
+
+            // Explicação
+
+            const descricao =
+              document.createElement("p");
+
+
+            descricao.textContent =
+              motivo.explicacao;
+
+
+            // Pontos
+
+            const pontos =
+              document.createElement(
+                "span"
+              );
+
+
+            pontos.classList.add(
+              "pontos"
+            );
+
+
+            pontos.textContent =
+              `+${motivo.pontos} pontos de risco`;
+
+
+            card.appendChild(
+              titulo
+            );
+
+
+            card.appendChild(
+              descricao
+            );
+
+
+            card.appendChild(
+              pontos
+            );
+
+
+            areaMotivos.appendChild(
+              card
+            );
+
+          }
+        );
+
+      }
+
+
+      // =====================================
+      // LINKS ANALISADOS
+      // =====================================
+
+      areaLinks.innerHTML = "";
+
+
+      if (
+        dados.linksAnalisados &&
+        dados.linksAnalisados.length > 0
+      ) {
+
+        secaoLinks.classList.remove(
+          "escondido"
+        );
+
+
+        dados.linksAnalisados.forEach(
+          (link) => {
+
+            const card =
+              document.createElement(
+                "div"
+              );
+
+
+            card.classList.add(
+              "link-card"
+            );
+
+
+            // URL
+
+            const endereco =
+              document.createElement(
+                "div"
+              );
+
+
+            endereco.classList.add(
+              "link-url"
+            );
+
+
+            endereco.textContent =
+              link.link;
+
+
+            // Domínio
+
+            const dominio =
+              document.createElement(
+                "p"
+              );
+
+
+            dominio.textContent =
+              `Domínio: ${link.dominio}`;
+
+
+            // Risco
+
+            const risco =
+              document.createElement(
+                "strong"
+              );
+
+
+            risco.textContent =
+              `Risco do link: ${link.pontuacao}/50`;
+
+
+            card.appendChild(
+              endereco
+            );
+
+
+            card.appendChild(
+              dominio
+            );
+
+
+            card.appendChild(
+              risco
+            );
+
+
+            // =================================
+            // ALERTAS DO LINK
+            // =================================
+
+            if (
+              !link.alertas ||
+              link.alertas.length === 0
+            ) {
+
+              const seguro =
+                document.createElement(
+                  "p"
+                );
+
+
+              seguro.classList.add(
+                "link-seguro"
+              );
+
+
+              seguro.textContent =
+                "✅ Nenhuma característica suspeita óbvia encontrada.";
+
+
+              card.appendChild(
+                seguro
+              );
+
+            }
+
+
+            else {
+
+              const lista =
+                document.createElement(
+                  "ul"
+                );
+
+
+              link.alertas.forEach(
+                (alerta) => {
+
+                  const item =
+                    document.createElement(
+                      "li"
+                    );
+
+
+                  item.textContent =
+                    `⚠️ ${alerta}`;
+
+
+                  lista.appendChild(
+                    item
+                  );
+
+                }
+              );
+
+
+              card.appendChild(
+                lista
+              );
+
+            }
+
+
+            areaLinks.appendChild(
+              card
+            );
+
+          }
+        );
+
+      }
+
+
+      else {
+
+        secaoLinks.classList.add(
+          "escondido"
+        );
+
+      }
+
+
+      // =====================================
+      // INTELIGÊNCIA ARTIFICIAL
+      // =====================================
+
+      if (
+        dados.analiseIA
+      ) {
+
+        secaoIA.classList.remove(
+          "escondido"
+        );
+
+
+        areaIA.textContent =
+          dados.analiseIA;
+
+      }
+
+
+      else {
+
+        secaoIA.classList.add(
+          "escondido"
+        );
+
+
+        areaIA.textContent = "";
+
+      }
+
+
+      // =====================================
+      // DESCE ATÉ O RESULTADO
+      // =====================================
+
+      resultado.scrollIntoView({
+
+        behavior: "smooth",
+
+        block: "start"
 
       });
-
-
-      card.appendChild(lista);
 
     }
 
 
-    areaLinks.appendChild(card);
+    catch (erro) {
 
-  });
+      alert(
+        "Erro: " + erro.message
+      );
 
 
-} else {
+      console.error(
+        "Erro completo:",
+        erro
+      );
 
-  secaoLinks.classList.add("escondido");
+    }
 
-}
 
-    // Faz a página descer até o resultado
-    resultado.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
+    finally {
 
-} catch (erro) {
+      // =====================================
+      // DESATIVA O SCANNER
+      // =====================================
 
-  alert(
-    "Erro: " + erro.message
-  );
+      botaoAnalisar.textContent =
+        textoOriginalBotao;
 
-  console.error("Erro completo:", erro);
 
-}
-});
+      botaoAnalisar.disabled =
+        false;
+
+
+      scannerCard.classList.remove(
+        "analisando"
+      );
+
+
+      scannerStatusTexto.textContent =
+        "PRONTO";
+
+    }
+
+  }
+);

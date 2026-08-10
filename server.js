@@ -1,3 +1,12 @@
+require("dotenv").config();
+const OpenAI = require("openai");
+
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY,
+  maxRetries: 0,
+  timeout: 10000
+});
+
 const express = require("express");
 const cors = require("cors");
 
@@ -203,7 +212,7 @@ if (!dominioEhIP && partesDominio.length >= 4) {
 // ANALISAR MENSAGEM
 // ========================================
 
-app.post("/analisar", (req, res) => {
+app.post("/analisar", async (req, res) => {
 
   const { texto } = req.body;
 
@@ -497,24 +506,20 @@ app.post("/analisar", (req, res) => {
 
   }
 
+  let analiseIA =
+  "A análise por Inteligência Artificial está temporariamente indisponível. " +
+  "A análise heurística acima continua válida.";
 
-  res.json({
-
-    textoAnalisado: texto,
-
-    pontuacao,
-
-    nivelDeRisco,
-
-    indicadoresEncontrados,
-
-    motivos,
-
-    linksEncontrados,
-
-    linksAnalisados
-
-  });
+res.json({
+  textoAnalisado: texto,
+  pontuacao,
+  nivelDeRisco,
+  indicadoresEncontrados,
+  motivos,
+  linksEncontrados,
+  linksAnalisados,
+  analiseIA
+});
 
 });
 
@@ -522,6 +527,25 @@ app.post("/analisar", (req, res) => {
 // ========================================
 // INICIAR SERVIDOR
 // ========================================
+app.get("/api/ia/teste", async (req, res) => {
+  try {
+    const resposta = await openai.responses.create({
+    model: "gpt-5-mini",
+      input: "Responda apenas: CyberGuard AI conectado com sucesso."
+    });
+
+    res.json({
+      mensagem: resposta.output_text
+    });
+  } catch (erro) {
+    console.error("Erro ao conectar com a OpenAI:", erro);
+
+    res.status(500).json({
+      erro: "Não foi possível conectar com a IA.",
+      detalhes: erro.message
+    });
+  }
+});
 
 app.listen(PORT, () => {
 

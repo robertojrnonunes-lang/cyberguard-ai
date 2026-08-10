@@ -3,93 +3,330 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
 
   <title>CyberGuard AI</title>
 
-  <link rel="stylesheet" href="style.css">
+  <link
+    rel="stylesheet"
+    href="style.css"
+  >
 </head>
+
 
 <body>
 
   <main class="container">
 
-    <div class="logo">
-      🛡️
-    </div>
 
-    <h1>CyberGuard AI</h1>
+    <!-- ============================= -->
+    <!-- LOGO E TÍTULO -->
+    <!-- ============================= -->
 
-    <p class="descricao">
-      Analise mensagens suspeitas e identifique possíveis sinais
-      de phishing e engenharia social.
-    </p>
+    <header class="hero">
+
+      <div class="status-sistema">
+        <span class="status-ponto"></span>
+        MOTOR HEURÍSTICO ONLINE
+      </div>
 
 
-    <div class="card">
+      <div class="logo">
+        🛡️
+      </div>
 
-      <label for="mensagem">
-        Mensagem para análise
-      </label>
 
-      <textarea
-        id="mensagem"
-        placeholder="Cole aqui uma mensagem, e-mail ou texto suspeito..."
-      ></textarea>
+      <p class="hero-label">
+        PHISHING & SOCIAL ENGINEERING ANALYZER
+      </p>
+
+
+      <h1>
+        CyberGuard AI
+      </h1>
+
+
+      <p class="descricao">
+        Analise mensagens e URLs suspeitas, identifique sinais de phishing
+        e entenda os riscos antes de interagir com o conteúdo.
+      </p>
+
+
+      <div class="recursos-topo">
+
+        <span>
+          ⚡ Análise heurística
+        </span>
+
+        <span>
+          🔗 Inspeção de URLs
+        </span>
+
+        <span>
+          🤖 IA complementar
+        </span>
+
+      </div>
+
+    </header>
+
+
+
+    <!-- ============================= -->
+    <!-- CAMPO DE ANÁLISE -->
+    <!-- ============================= -->
+
+    <div class="card scanner-card">
+
+
+      <!-- CABEÇALHO DO SCANNER -->
+
+      <div class="scanner-cabecalho">
+
+        <div>
+
+          <span class="scanner-label">
+            THREAT SCANNER
+          </span>
+
+          <h2>
+            Analisar conteúdo
+          </h2>
+
+        </div>
+
+
+        <div class="scanner-status">
+
+          <span class="scanner-status-ponto"></span>
+
+          <span id="scannerStatusTexto">
+            PRONTO
+          </span>
+
+        </div>
+
+      </div>
+
+
+
+      <!-- TEXTO DE AJUDA -->
+
+      <p class="scanner-ajuda">
+        Cole uma mensagem, e-mail ou URL suspeita para realizar
+        uma análise de possíveis sinais de phishing e engenharia social.
+      </p>
+
+
+
+      <!-- ÁREA ESTILO TERMINAL -->
+
+      <div class="textarea-container">
+
+
+        <div class="terminal-bar">
+
+          <span></span>
+          <span></span>
+          <span></span>
+
+          <small>
+            INPUT // MESSAGE_ANALYSIS
+          </small>
+
+        </div>
+
+
+
+        <textarea
+          id="mensagem"
+          maxlength="5000"
+          placeholder="> Cole aqui o conteúdo que deseja analisar..."
+        ></textarea>
+
+
+
+        <div class="textarea-footer">
+
+          <span>
+            🔒 O conteúdo é analisado pelo CyberGuard
+          </span>
+
+          <span id="contadorCaracteres">
+            0 / 5000
+          </span>
+
+        </div>
+
+      </div>
+
+
+
+      <!-- BOTÃO -->
 
       <button id="analisar">
+
+        <span>
+          🛡️
+        </span>
+
         Analisar mensagem
+
       </button>
 
     </div>
 
 
-    <div id="resultado" class="resultado escondido">
 
-      <h2>Resultado da análise</h2>
+    <!-- ============================= -->
+    <!-- RESULTADO -->
+    <!-- ============================= -->
 
-      <div class="cabecalho-risco">
+    <div
+      id="resultado"
+      class="resultado escondido"
+    >
 
-        <p>
-          Nível de risco:
-          <strong id="nivelRisco"></strong>
-        </p>
 
-        <span id="pontuacao">
-          0/100
-        </span>
+      <h2>
+        Resultado da análise
+      </h2>
+
+
+
+      <!-- ============================= -->
+      <!-- PAINEL DE RISCO -->
+      <!-- ============================= -->
+
+      <div class="painel-risco">
+
+
+        <div class="risco-info">
+
+          <span class="risco-label">
+            NÍVEL DE AMEAÇA
+          </span>
+
+
+          <strong id="nivelRisco">
+            BAIXO
+          </strong>
+
+
+          <p id="recomendacaoRisco">
+            Nenhuma recomendação disponível.
+          </p>
+
+        </div>
+
+
+
+        <div class="score-risco">
+
+          <span id="pontuacao">
+            0
+          </span>
+
+          <small>
+            /100
+          </small>
+
+        </div>
 
       </div>
 
+
+
+      <!-- ============================= -->
+      <!-- BARRA DE RISCO -->
+      <!-- ============================= -->
 
       <div class="barra">
+
         <div
           id="barraRisco"
-          class="barra-preenchimento">
-        </div>
+          class="barra-preenchimento"
+        ></div>
+
       </div>
 
 
-      <h3>Indicadores encontrados</h3>
+
+      <!-- ============================= -->
+      <!-- INDICADORES -->
+      <!-- ============================= -->
+
+      <h3>
+        Indicadores encontrados
+      </h3>
 
       <ul id="indicadores"></ul>
 
 
-      <h3>Por que isso é suspeito?</h3>
+
+      <!-- ============================= -->
+      <!-- MOTIVOS -->
+      <!-- ============================= -->
+
+      <h3>
+        Por que isso é suspeito?
+      </h3>
 
       <div id="motivos"></div>
-      <div id="secaoLinks" class="secao-links escondido">
 
-  <h3>Links analisados</h3>
 
-  <div id="linksAnalisados"></div>
 
-</div>
+      <!-- ============================= -->
+      <!-- LINKS ANALISADOS -->
+      <!-- ============================= -->
+
+      <div
+        id="secaoLinks"
+        class="secao-links escondido"
+      >
+
+        <h3>
+          🔗 Links analisados
+        </h3>
+
+        <div id="linksAnalisados"></div>
+
+      </div>
+
+
+
+      <!-- ============================= -->
+      <!-- INTELIGÊNCIA ARTIFICIAL -->
+      <!-- ============================= -->
+
+      <div
+        id="secaoIA"
+        class="secao-ia escondido"
+      >
+
+        <h3>
+          🤖 Análise da Inteligência Artificial
+        </h3>
+
+        <div id="analiseIA"></div>
+
+      </div>
+
 
     </div>
 
+
   </main>
 
+
+
+  <!-- ============================= -->
+  <!-- JAVASCRIPT -->
+  <!-- ============================= -->
 
   <script src="script.js"></script>
 
