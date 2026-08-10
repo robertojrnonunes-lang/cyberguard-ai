@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>CyberGuard AI</title>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <main class="container">
+
+    <div class="logo">
+      🛡️
+    </div>
+
+    <h1>CyberGuard AI</h1>
+
+    <p class="descricao">
+      Analise mensagens suspeitas e identifique possíveis sinais
+      de phishing e engenharia social.
+    </p>
+
+
+    <div class="card">
+
+      <label for="mensagem">
+        Mensagem para análise
+      </label>
+
+      <textarea
+        id="mensagem"
+        placeholder="Cole aqui uma mensagem, e-mail ou texto suspeito..."
+      ></textarea>
+
+      <button id="analisar">
+        Analisar mensagem
+      </button>
+
+    </div>
+
+
+    <div id="resultado" class="resultado escondido">
+
+      <h2>Resultado da análise</h2>
+
+      <div class="cabecalho-risco">
+
+        <p>
+          Nível de risco:
+          <strong id="nivelRisco"></strong>
+        </p>
+
+        <span id="pontuacao">
+          0/100
+        </span>
+
+      </div>
+
+
+      <div class="barra">
+        <div
+          id="barraRisco"
+          class="barra-preenchimento">
+        </div>
+      </div>
+
+
+      <h3>Indicadores encontrados</h3>
+
+      <ul id="indicadores"></ul>
+
+
+      <h3>Por que isso é suspeito?</h3>
+
+      <div id="motivos"></div>
+      <div id="secaoLinks" class="secao-links escondido">
+
+  <h3>Links analisados</h3>
+
+  <div id="linksAnalisados"></div>
+
+</div>
+
+    </div>
+
+  </main>
+
+
+  <script src="script.js"></script>
+
+</body>
+
+</html>
