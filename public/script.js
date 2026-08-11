@@ -5,6 +5,9 @@
 const botaoAnalisar =
   document.getElementById("analisar");
 
+const botaoLimpar =
+  document.getElementById("limpar");
+
 const campoMensagem =
   document.getElementById("mensagem");
 
@@ -144,6 +147,78 @@ function escolherIcone(indicador) {
 
 }
 
+// =========================================
+// LIMPAR ANÁLISE
+// =========================================
+
+botaoLimpar.addEventListener("click", () => {
+
+  // Limpa a mensagem
+  campoMensagem.value = "";
+
+  // Reseta contador
+  contadorCaracteres.textContent =
+    "0 / 5000";
+
+
+  // Esconde resultado
+  resultado.classList.add(
+    "escondido"
+  );
+
+
+  // Limpa indicadores
+  listaIndicadores.innerHTML = "";
+
+  // Limpa motivos
+  areaMotivos.innerHTML = "";
+
+  // Limpa links
+  areaLinks.innerHTML = "";
+
+  secaoLinks.classList.add(
+    "escondido"
+  );
+
+
+  // Limpa IA
+  areaIA.textContent = "";
+
+  secaoIA.classList.add(
+    "escondido"
+  );
+
+
+  // Reseta pontuação
+  pontuacao.textContent = "0";
+
+  barraRisco.style.width = "0%";
+
+
+  // Reseta nível
+  nivelRisco.textContent = "BAIXO";
+
+  nivelRisco.className = "";
+
+
+  // Reseta recomendação
+  recomendacaoRisco.textContent =
+    "Nenhuma recomendação disponível.";
+
+
+  // Reseta scanner
+  scannerCard.classList.remove(
+    "analisando"
+  );
+
+  scannerStatusTexto.textContent =
+    "PRONTO";
+
+
+  // Volta o cursor para o campo
+  campoMensagem.focus();
+
+});
 
 // =========================================
 // BOTÃO ANALISAR
